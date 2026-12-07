@@ -1,0 +1,39 @@
+name: Update README cards
+
+on:
+  schedule:
+    - cron: "10 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate stats card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=shinyena00&show_icons=true&card_width=304&hide=stars,contribs&hide_rank=true&commits_year=2026&custom_title=My%20GitHub%20Activity&hide_border=false&border_radius=0&bg_color=ffffff&border_color=e5e7eb&title_color=111827&text_color=4b5563&icon_color=22C55E&ring_color=22C55E
+          path: profile/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate top languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=shinyena00&layout=compact&hide=c%2B%2B,perl&langs_count=4&card_width=304&hide_border=false&border_radius=0&bg_color=ffffff&border_color=e5e7eb&title_color=111827&text_color=4b5563
+          path: profile/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/*.svg
+          git commit -m "chore: update README cards" || exit 0
+          git push
